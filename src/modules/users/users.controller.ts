@@ -8,7 +8,9 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from './decorators/current-user.decorator.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -19,7 +21,7 @@ import { UsersService } from './users.service.js';
 @ApiTags('Usuários')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) { }
 
   @Post()
   @ApiOperation({ summary: 'Cria a própria conta (público, cargo USUARIO)' })
@@ -51,6 +53,7 @@ export class UsersController {
     return this.usersService.findOne(id, actor);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Edita nome, e-mail e/ou senha da própria conta' })
