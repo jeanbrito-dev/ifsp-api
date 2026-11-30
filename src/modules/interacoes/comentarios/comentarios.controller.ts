@@ -1,8 +1,8 @@
-
 import {
   Controller,
   Get,
   Post,
+  Patch,
   Delete,
   Body,
   Param,
@@ -33,7 +33,7 @@ import { ComentariosService } from './comentarios.service.js';
 export class ComentariosController {
   constructor(
     private readonly comentariosService: ComentariosService,
-  ) {}
+  ) { }
 
   @Get()
   @ApiOperation({
@@ -55,6 +55,24 @@ export class ComentariosController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.comentariosService.criar(
+      user.id,
+      eventoId,
+      dto.conteudo,
+    );
+  }
+
+  @Patch(':comentarioId')
+  @ApiOperation({
+    summary: 'Editar comentário próprio',
+  })
+  async atualizar(
+    @Param('eventoId', ParseUUIDPipe) eventoId: string,
+    @Param('comentarioId', ParseUUIDPipe) comentarioId: string,
+    @Body() dto: CriarComentarioDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.comentariosService.atualizar(
+      comentarioId,
       user.id,
       eventoId,
       dto.conteudo,
