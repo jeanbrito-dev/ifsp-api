@@ -41,6 +41,7 @@ export class AuthController {
   @ApiResponse({ status: 201, description: 'Usuário cadastrado com sucesso' })
   @ApiResponse({ status: 409, description: 'E-mail já cadastrado' })
   async register(@Body() dto: RegisterDto) {
+    console.log('1. CHEGOU NO CONTROLLER:', dto);
     return this.authService.register(dto);
   }
 
@@ -81,26 +82,26 @@ export class AuthController {
   }
 
 
-@Patch('me')
-@UseGuards(JwtAuthGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Atualizar dados do usuário autenticado' })
-@ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso' })
-async updateMe(
-  @CurrentUser() user: AuthenticatedUser,
-  @Body() dto: UpdateUserDto,
-) {
-  return this.authService.updateProfile(user.id, dto);
-}
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Atualizar dados do usuário autenticado' })
+  @ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso' })
+  async updateMe(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: UpdateUserDto,
+  ) {
+    return this.authService.updateProfile(user.id, dto);
+  }
 
-@Delete('me')
-@UseGuards(JwtAuthGuard)
-@ApiBearerAuth()
-@HttpCode(HttpStatus.NO_CONTENT)
-@ApiOperation({ summary: 'Excluir conta do usuário autenticado' })
-@ApiResponse({ status: 204, description: 'Usuário excluído com sucesso' })
-async deleteMe(@CurrentUser() user: AuthenticatedUser) {
-  return this.authService.deleteProfile(user.id);
-}
+  @Delete('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Excluir conta do usuário autenticado' })
+  @ApiResponse({ status: 204, description: 'Usuário excluído com sucesso' })
+  async deleteMe(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.deleteProfile(user.id);
+  }
 
 }
