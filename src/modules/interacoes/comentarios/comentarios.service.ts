@@ -26,6 +26,7 @@ export class ComentariosService {
     usuarioId: string,
     eventoId: string,
     acao: 'editar' | 'excluir',
+    allowAdmin = false,
   ) {
     const comentario = await this.prisma.comentario.findUnique({
       where: { id: comentarioId },
@@ -35,7 +36,7 @@ export class ComentariosService {
       throw new NotFoundException('Comentário não encontrado.');
     }
 
-    if (comentario.usuarioId !== usuarioId) {
+    if (!allowAdmin && comentario.usuarioId !== usuarioId) {
       throw new ForbiddenException(
         `Você não tem permissão para ${acao} este comentário.`,
       );
@@ -108,12 +109,18 @@ export class ComentariosService {
     });
   }
 
-  async excluir(comentarioId: string, usuarioId: string, eventoId: string) {
+  async excluir(
+    comentarioId: string,
+    usuarioId: string,
+    eventoId: string,
+    isAdmin = false,
+  ) {
     await this.buscarComentarioDoAutor(
       comentarioId,
       usuarioId,
       eventoId,
       'excluir',
+      isAdmin,
     );
 
     return this.prisma.comentario.delete({

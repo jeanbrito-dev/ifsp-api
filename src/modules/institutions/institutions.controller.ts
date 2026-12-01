@@ -8,9 +8,11 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 import {
   CurrentUser,
@@ -79,6 +81,7 @@ export class InstitutionsController {
   }
 
   // Seguir instituição
+  @UseGuards(JwtAuthGuard)
   @Post(':id/follow')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Seguir uma instituição' })
@@ -94,6 +97,7 @@ export class InstitutionsController {
   }
 
   // Deixar de seguir instituição
+  @UseGuards(JwtAuthGuard)
   @Delete(':id/follow')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Deixar de seguir uma instituição' })

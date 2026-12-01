@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { TipoUsuario } from '../../../generated/prisma/enums.js';
 
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
@@ -36,4 +37,9 @@ export class UpdateUserDto {
   @MinLength(8)
   @MaxLength(72)
   senha?: string;
+
+  @ApiPropertyOptional({ enum: TipoUsuario })
+  @IsOptional()
+  @IsEnum(TipoUsuario)
+  cargo?: TipoUsuario;
 }

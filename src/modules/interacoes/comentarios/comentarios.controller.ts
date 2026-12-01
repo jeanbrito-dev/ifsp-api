@@ -92,6 +92,7 @@ export class ComentariosController {
       comentarioId,
       user.id,
       eventoId,
+      user.cargo === 'ADMIN',
     );
   }
 }
