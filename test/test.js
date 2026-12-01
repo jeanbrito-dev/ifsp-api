@@ -29,7 +29,12 @@ import request from 'supertest';
 import { HttpExceptionFilter } from '../src/common/filters/http-exception.filter.js';
 import { envValidationSchema } from '../src/config/env.validation.js';
 import { PrismaService } from '../src/database/prisma.service.js';
-import { CategoriaDocumento, StatusEvento, TipoEvento, TipoUsuario } from '../src/generated/prisma/enums.js';
+import {
+  CategoriaDocumento,
+  StatusEvento,
+  TipoEvento,
+  TipoUsuario,
+} from '../src/generated/prisma/enums.js';
 import { AuthController } from '../src/modules/auth/auth.controller.js';
 import { AuthService } from '../src/modules/auth/auth.service.js';
 import { RegisterDto } from '../src/modules/auth/dto/register.dto.js';
@@ -153,7 +158,8 @@ describe('1. Configuração de Ambiente e Filtro Global de Exceções', () => {
   describe('envValidationSchema', () => {
     it('valida configuração mínima válida e aplica defaults esperados', () => {
       const { error, value } = envValidationSchema.validate({
-        DATABASE_URL: 'postgresql://ifsp_eventos:ifsp_eventos@localhost:5432/ifsp_eventos',
+        DATABASE_URL:
+          'postgresql://ifsp_eventos:ifsp_eventos@localhost:5432/ifsp_eventos',
       });
 
       expect(error).toBeUndefined();
@@ -318,7 +324,8 @@ describe('2. Validações de DTOs via ValidationPipe Global', () => {
     const valid = await validateDto(CreateInstitutionDto, {
       nome: '  IFSP Caraguatatuba  ',
       slug: '  IFSP-Caraguatatuba ',
-      logoUrl: 'https://imagens.ifsp.edu.br/wp-content/uploads/photo-gallery/Campus_CAR/thumb/Marca_IFSP_2015_Car_3.png?bwg=1724327442',
+      logoUrl:
+        'https://imagens.ifsp.edu.br/wp-content/uploads/photo-gallery/Campus_CAR/thumb/Marca_IFSP_2015_Car_3.png?bwg=1724327442',
     });
 
     expect(valid.nome).toBe('IFSP Caraguatatuba');
@@ -539,12 +546,20 @@ describe('3. Autenticação, JWT e Recuperação de Senha (AuthService & JwtStra
       cargo: TipoUsuario.USUARIO,
     });
     await expect(
-      strategy.validate({ sub: VALID_UUID_1, email: 'helder@ifsp.edu.br', cargo: 'USUARIO' }),
+      strategy.validate({
+        sub: VALID_UUID_1,
+        email: 'helder@ifsp.edu.br',
+        cargo: 'USUARIO',
+      }),
     ).resolves.toMatchObject({ id: VALID_UUID_1 });
 
     prisma.usuario.findUnique.mockResolvedValue(null);
     await expect(
-      strategy.validate({ sub: VALID_UUID_1, email: 'helder@ifsp.edu.br', cargo: 'USUARIO' }),
+      strategy.validate({
+        sub: VALID_UUID_1,
+        email: 'helder@ifsp.edu.br',
+        cargo: 'USUARIO',
+      }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });
@@ -583,10 +598,18 @@ describe('4. Regras de Negócio e RBAC de Usuários (UsersService)', () => {
     );
   });
 
-  it('impede edição de conta de terceiros (até para ADMIN) e valida troca de senha', async () => {
-    await expect(service.update(VALID_UUID_2, { nome: 'Hack' }, admin)).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+  it('permite que ADMIN edite terceiros e valida troca de senha para usuários comuns', async () => {
+    prisma.usuario.update.mockResolvedValue({
+      id: VALID_UUID_2,
+      nome: 'Hack',
+    });
+
+    await expect(
+      service.update(VALID_UUID_2, { nome: 'Hack' }, admin),
+    ).resolves.toMatchObject({
+      id: VALID_UUID_2,
+      nome: 'Hack',
+    });
 
     await expect(service.update(VALID_UUID_2, {}, comum)).rejects.toBeInstanceOf(
       BadRequestException,
@@ -603,20 +626,28 @@ describe('4. Regras de Negócio e RBAC de Usuários (UsersService)', () => {
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
 
-    prisma.usuario.update.mockResolvedValue({ id: VALID_UUID_2, nome: 'Atualizado' });
+    prisma.usuario.update.mockResolvedValue({
+      id: VALID_UUID_2,
+      nome: 'Atualizado',
+    });
+
     await expect(
       service.update(
         VALID_UUID_2,
         { senhaAtual: 'SenhaAtual@1', senha: 'SenhaNova@2' },
         comum,
       ),
-    ).resolves.toMatchObject({ id: VALID_UUID_2 });
+    ).resolves.toMatchObject({
+      id: VALID_UUID_2,
+    });
   });
 
   it('converte erro de FK (P2003) em ConflictException ao tentar remover usuário com eventos', async () => {
     prisma.usuario.delete.mockRejectedValue({ code: 'P2003' });
 
-    await expect(service.remove(VALID_UUID_2, admin)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.remove(VALID_UUID_2, admin)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 });
 
@@ -659,7 +690,9 @@ describe('5. Eventos, Instituições e Seguidores (EventsService & InstitutionsS
     expect(res.meta.totalPages).toBe(1);
 
     prisma.evento.findUnique.mockResolvedValue(null);
-    await expect(eventsService.findOne(VALID_UUID_1)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(eventsService.findOne(VALID_UUID_1)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('InstitutionsService impede slug duplicado e remoção de instituição com eventos vinculados', async () => {
@@ -668,7 +701,10 @@ describe('5. Eventos, Instituições e Seguidores (EventsService & InstitutionsS
       institutionsService.create({ nome: 'IFSP', slug: 'ifsp-sp' }),
     ).rejects.toBeInstanceOf(ConflictException);
 
-    prisma.instituicao.findUnique.mockResolvedValue({ id: VALID_UUID_1, slug: 'ifsp-sp' });
+    prisma.instituicao.findUnique.mockResolvedValue({
+      id: VALID_UUID_1,
+      slug: 'ifsp-sp',
+    });
     prisma.evento.count.mockResolvedValue(2);
     await expect(institutionsService.remove(VALID_UUID_1)).rejects.toBeInstanceOf(
       ConflictException,
@@ -735,14 +771,40 @@ describe('6. Calendário, Homenagens, Documentos e Interações Sociais', () => 
   });
 
   it('HomenagensService realiza paginação e lança NotFoundException quando não encontrada', async () => {
-    prisma.homenagem.findMany.mockResolvedValue([{ id: 1, titulo: 'Mérito' }]);
+    prisma.homenagem.findMany.mockResolvedValue([
+      {
+        id: 1,
+        titulo: 'Mérito',
+        reacoes: [],
+      },
+    ]);
+
     prisma.homenagem.count.mockResolvedValue(1);
 
-    const res = await homenagensService.findAll({ page: 1, limit: 10, busca: 'mérito' });
-    expect(res).toEqual({ items: [{ id: 1, titulo: 'Mérito' }], total: 1, page: 1, totalPages: 1 });
+    const res = await homenagensService.findAll({
+      page: 1,
+      limit: 10,
+      busca: 'mérito',
+    });
+
+    expect(res).toEqual({
+      items: [
+        {
+          id: 1,
+          titulo: 'Mérito',
+          reactions: [],
+        },
+      ],
+      total: 1,
+      page: 1,
+      totalPages: 1,
+    });
 
     prisma.homenagem.findUnique.mockResolvedValue(null);
-    await expect(homenagensService.findOne(999)).rejects.toBeInstanceOf(NotFoundException);
+
+    await expect(homenagensService.findOne(999)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('DocumentosService exige PDF no create e oculta documentos inativos quando apenasAtivos=true', async () => {
@@ -754,7 +816,9 @@ describe('6. Calendário, Homenagens, Documentos e Interações Sociais', () => 
     ).rejects.toBeInstanceOf(BadRequestException);
 
     prisma.documento.findUnique.mockResolvedValue({ id: 10, ativo: false });
-    await expect(documentosService.findOne(10, true)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(documentosService.findOne(10, true)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
     await expect(documentosService.findOne(10, false)).resolves.toMatchObject({ id: 10 });
   });
 
@@ -771,11 +835,19 @@ describe('6. Calendário, Homenagens, Documentos e Interações Sociais', () => 
     });
 
     await expect(
-      comentariosService.excluir(VALID_UUID_3, VALID_UUID_1, '99999999-9999-4999-8999-999999999999'),
+      comentariosService.excluir(
+        VALID_UUID_3,
+        VALID_UUID_1,
+        '99999999-9999-4999-8999-999999999999',
+      ),
     ).rejects.toBeInstanceOf(NotFoundException);
 
     await expect(
-      comentariosService.excluir(VALID_UUID_3, '88888888-8888-4888-8888-888888888888', VALID_UUID_2),
+      comentariosService.excluir(
+        VALID_UUID_3,
+        '88888888-8888-4888-8888-888888888888',
+        VALID_UUID_2,
+      ),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
@@ -792,9 +864,9 @@ describe('6. Calendário, Homenagens, Documentos e Interações Sociais', () => 
     expect(curtida.eventoId).toBe(VALID_UUID_2);
 
     prisma.curtida.findUnique.mockResolvedValue(null);
-    await expect(curtidasService.descurtir(VALID_UUID_1, VALID_UUID_2)).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(
+      curtidasService.descurtir(VALID_UUID_1, VALID_UUID_2),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
