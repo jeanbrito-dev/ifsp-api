@@ -14,5 +14,22 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile.seed
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://ifsp_eventos:ifsp_eventos@postgres:5432/ifsp_eventos?schema=public
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador IFSP}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ifsp.edu.br}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+    volumes:
+      - ./prisma:/app/prisma:ro
+    restart: 'no'
+
 volumes:
   postgres_data:

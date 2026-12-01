@@ -42,6 +42,7 @@
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "tsx prisma/seed.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
