@@ -24,6 +24,7 @@ model Usuario {
   email String @unique
   senha String
   cargo TipoUsuario @default(USUARIO)
+  instituicoesSeguidas InstituicaoSeguidor[]
 
   criadoEm DateTime @default(now()) @db.Timestamptz(3)
   atualizadoEm DateTime? @updatedAt @db.Timestamptz(3)
@@ -33,6 +34,7 @@ model Usuario {
   comentarios Comentario[]
   codigosResetSenha CodigoResetSenha[]
   curtidas Curtida[]
+  reacoesHomenagens HomenagemReacao[]
 }
 model Evento {
   id String @id @default(uuid()) @db.Uuid
@@ -71,11 +73,26 @@ model Instituicao {
   slug String @unique
   descricao String?
   logoUrl String?
+  seguidores InstituicaoSeguidor[]
 
   criadoEm DateTime @default(now()) @db.Timestamptz(3)
   atualizadoEm DateTime @updatedAt @db.Timestamptz(3)
 
   eventos Evento[]
+}
+
+model InstituicaoSeguidor {
+  id            String   @id @default(uuid()) @db.Uuid
+  usuarioId     String   @db.Uuid
+  instituicaoId String   @db.Uuid
+
+  criadoEm DateTime @default(now()) @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  instituicao Instituicao @relation(fields: [instituicaoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, instituicaoId])
+  @@index([instituicaoId, criadoEm])
 }
 
 model Categoria {
@@ -148,8 +165,24 @@ model Homenagem {
   criadoPorId   Int?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  reacoes       HomenagemReacao[]
 
   @@map("homenagens")
+}
+
+model HomenagemReacao {
+  id          Int      @id @default(autoincrement())
+  homenagemId Int
+  usuarioId   String   @db.Uuid
+  emoji       String
+  createdAt   DateTime @default(now())
+
+  homenagem Homenagem @relation(fields: [homenagemId], references: [id], onDelete: Cascade)
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([homenagemId, usuarioId])
+  @@index([homenagemId])
+  @@map("homenagem_reacoes")
 }
 
 enum TipoEvento {

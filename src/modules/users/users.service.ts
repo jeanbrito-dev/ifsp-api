@@ -121,11 +121,22 @@ export class UsersService {
   }
 
   async update(id: string, dto: UpdateUserDto, actor: AuthUser) {
-    if (actor.id !== id) {
+    const isAdmin = actor.cargo === TipoUsuario.ADMIN;
+
+    if (!isAdmin && actor.id !== id) {
       throw new ForbiddenException('Você só pode alterar a própria conta.');
     }
 
-    if (dto.nome === undefined && dto.email === undefined && dto.senha === undefined) {
+    if (dto.cargo !== undefined && !isAdmin) {
+      throw new ForbiddenException('Apenas administradores podem alterar o cargo.');
+    }
+
+    if (
+      dto.nome === undefined &&
+      dto.email === undefined &&
+      dto.senha === undefined &&
+      dto.cargo === undefined
+    ) {
       throw new BadRequestException('Informe ao menos um campo para atualizar.');
     }
 
@@ -167,7 +178,12 @@ export class UsersService {
     try {
       return await this.prisma.usuario.update({
         where: { id },
-        data: { nome: dto.nome, email: dto.email, senha: novoHash },
+        data: {
+          nome: dto.nome,
+          email: dto.email,
+          senha: novoHash,
+          ...(dto.cargo !== undefined && { cargo: dto.cargo }),
+        },
         select: USER_SELECT,
       });
     } catch (error) {

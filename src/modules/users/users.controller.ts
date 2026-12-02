@@ -8,7 +8,9 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from './decorators/current-user.decorator.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -19,7 +21,7 @@ import { UsersService } from './users.service.js';
 @ApiTags('Usuários')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) { }
 
   @Post()
   @ApiOperation({ summary: 'Cria a própria conta (público, cargo USUARIO)' })
@@ -30,6 +32,7 @@ export class UsersController {
     return this.usersService.create(dto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Lista usuários com paginação (ADMIN)' })
@@ -40,6 +43,7 @@ export class UsersController {
     return this.usersService.findAll(query, actor);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Consulta um usuário pelo ID (ADMIN)' })
@@ -51,6 +55,7 @@ export class UsersController {
     return this.usersService.findOne(id, actor);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Edita nome, e-mail e/ou senha da própria conta' })
@@ -71,6 +76,7 @@ export class UsersController {
     return this.usersService.update(id, dto, actor);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Exclui a própria conta, ou qualquer conta se for ADMIN' })
